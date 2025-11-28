@@ -1,0 +1,66 @@
+// backend/server.js
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+require('dotenv').config();
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+// MongoDB verbinden
+mongoose.connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true })
+.then(() => console.log('MongoDB connected!'))
+.catch(err => console.error(err));
+
+// Dummy User Schema
+const UserSchema = new mongoose.Schema({
+  email: String,
+  password: String,
+  role: { type: String, default: 'user' }
+});
+const User = mongoose.model('User', UserSchema);
+
+// Dummy Order Schema
+const OrderSchema = new mongoose.Schema({
+  user: String,
+  item: String,
+  status: { type: String, default: 'pending' }
+});
+const Order = mongoose.model('Order', OrderSchema);
+
+// Routes
+app.get('/', (req, res) => res.send('AeroBoost.gg Backend läuft!'));
+
+// Registrierung
+app.post('/register', async (req, res) => {
+  const { email, password } = req.body;
+  const user = new User({ email, password });
+  await user.save();
+  res.json({ message: 'User registered!' });
+});
+
+// Login
+app.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+  const user = await User.findOne({ email, password });
+  if(user) res.json({ message: 'Login success!', user });
+  else res.status(400).json({ message: 'Invalid credentials' });
+});
+
+// Order erstellen
+app.post('/order', async (req, res) => {
+  const { user, item } = req.body;
+  const order = new Order({ user, item });
+  await order.save();
+  res.json({ message: 'Order created!', order });
+});
+
+// Orders abrufen (Admin)
+app.get('/orders', async (req, res) => {
+  const orders = await Order.find();
+  res.json(orders);
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Backend läuft auf Port ${PORT}`));

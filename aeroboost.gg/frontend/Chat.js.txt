@@ -1,0 +1,23 @@
+// frontend/src/components/Chat.js
+import React, { useState } from 'react';
+
+function Chat() {
+  const [msg, setMsg] = useState('');
+  const [chat, setChat] = useState([]);
+
+  const sendMsg = () => {
+    setChat([...chat, msg]);
+    setMsg('');
+  };
+
+  return (
+    <div>
+      <h2>Chat</h2>
+      <ul>{chat.map((m,i) => <li key={i}>{m}</li>)}</ul>
+      <input value={msg} onChange={e => setMsg(e.target.value)} placeholder="Nachricht"/>
+      <button onClick={sendMsg}>Senden</button>
+    </div>
+  );
+}
+
+export default Chat;
